@@ -1,14 +1,11 @@
 import type { FirebaseOptions } from 'firebase/app';
 
 export const firebaseConfig: FirebaseOptions = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  projectId: 'studio-7671435677-df332',
+  appId: '1:1020403982066:web:eb539018c990abef597a6b',
+  apiKey: 'AIzaSyBF654NM1M-78R-cT5-JzdGsDtyGUKvTAs',
+  authDomain: 'studio-7671435677-df332.firebaseapp.com',
+  measurementId: '',
+  messagingSenderId: '1020403982066',
+  storageBucket: 'studio-7671435677-df332.appspot.com'
 };
-
-if (!firebaseConfig.apiKey) {
-    throw new Error('Missing NEXT_PUBLIC_FIREBASE_API_KEY environment variable');
-}
