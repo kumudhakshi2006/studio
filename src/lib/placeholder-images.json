@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A modern smart city with green spaces and clean streets",
+      "imageUrl": "https://images.unsplash.com/photo-1644329770639-1a20809b82a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzbWFydCUyMGNpdHl8ZW58MHx8fHwxNzY2Mjk1Njc1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart city"
+    },
+    {
+      "id": "about-image-1",
+      "description": "An overflowing traditional trash bin on a city street",
+      "imageUrl": "https://images.unsplash.com/photo-1762805544291-cb128cf5ec80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxvdmVyZmxvd2luZyUyMHRyYXNofGVufDB8fHx8MTc2NjI5NTY3NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "overflowing trash"
+    },
+    {
+      "id": "about-image-2",
+      "description": "A clean, modern smart bin with sensors",
+      "imageUrl": "https://images.unsplash.com/photo-1709765502803-d5f845acaa76?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzbWFydCUyMGJpbnxlbnwwfHx8fDE3NjYyOTU2NzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart bin"
+    },
+    {
+      "id": "feature-monitoring",
+      "description": "A dashboard showing real-time data charts",
+      "imageUrl": "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkYXRhJTIwZGFzaGJvYXJkfGVufDB8fHx8MTc2NjIzNTc2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "data dashboard"
+    },
+    {
+      "id": "feature-map",
+      "description": "A map interface with multiple location pins",
+      "imageUrl": "https://images.unsplash.com/photo-1588551160937-4cbd40f11d32?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXAlMjBpbnRlcmZhY2V8ZW58MHx8fHwxNzY2MjQzNjUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "map interface"
+    },
+    {
+      "id": "feature-alerts",
+      "description": "A smartphone displaying a notification alert",
+      "imageUrl": "https://images.unsplash.com/photo-1756576357697-13dfc5fff61c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaG9uZSUyMG5vdGlmaWNhdGlvbnxlbnwwfHx8fDE3NjYyNTIzODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "phone notification"
+    }
+  ]
 }

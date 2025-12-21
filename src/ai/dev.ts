@@ -1,1 +1,5 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/summarize-contact-form-messages.ts';
+import '@/ai/flows/predict-bin-fill-level.ts';
