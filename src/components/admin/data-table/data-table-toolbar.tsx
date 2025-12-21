@@ -11,8 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Settings2, PlusCircle } from 'lucide-react';
-import { BinForm } from '../BinForm';
+import { Settings2 } from 'lucide-react';
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -32,7 +31,6 @@ export function DataTableToolbar<TData>({ table }: DataTableToolbarProps<TData>)
         />
       </div>
       <div className="flex items-center space-x-2">
-        <BinForm />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="ml-auto h-8 flex">

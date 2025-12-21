@@ -1,34 +1,46 @@
-import type { Metadata } from 'next';
+'use client';
+
+import { useUser, useFirestore, useCollection } from '@/firebase';
 import { redirect } from 'next/navigation';
-import { getBins, getContactMessages, getCurrentUser } from '@/app/actions';
 import AdminDashboard from '@/components/admin/AdminDashboard';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, Loader2 } from 'lucide-react';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Bin, ContactMessage } from '@/lib/types';
 
-export const metadata: Metadata = {
-  title: 'Admin Panel',
-};
+export default function AdminPage() {
+  const { userProfile, loading: userLoading } = useUser();
+  const firestore = useFirestore();
 
-export default async function AdminPage() {
-  const user = await getCurrentUser();
+  const binsCollection = collection(firestore, 'bins');
+  const { data: bins, loading: binsLoading, error: binsError } = useCollection<Bin>(binsCollection);
 
-  if (user?.role !== 'admin') {
+  const messagesCollection = query(collection(firestore, 'contactMessages'), orderBy('createdAt', 'desc'));
+  const { data: messages, loading: messagesLoading, error: messagesError } = useCollection<ContactMessage>(messagesCollection);
+
+  const loading = userLoading || binsLoading || messagesLoading;
+  const error = binsError || messagesError;
+
+  if (loading) {
+    return (
+      <div className="container py-8 flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (userProfile?.role !== 'admin') {
     redirect('/login');
   }
 
-  const [binsResult, messagesResult] = await Promise.all([
-    getBins(),
-    getContactMessages(),
-  ]);
-
-  if (!binsResult.success || !messagesResult.success) {
+  if (error) {
     return (
       <div className="container py-8">
         <Alert variant="destructive">
           <Terminal className="h-4 w-4" />
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>
-            Failed to load admin data. Please try again later.
+            Failed to load admin data: {error.message}
           </AlertDescription>
         </Alert>
       </div>
@@ -45,7 +57,7 @@ export default async function AdminPage() {
           Manage bins, view messages, and run predictions.
         </p>
       </div>
-      <AdminDashboard initialBins={binsResult.data || []} initialMessages={messagesResult.data || []} />
+      <AdminDashboard initialBins={bins || []} initialMessages={messages || []} />
     </div>
   );
 }

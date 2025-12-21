@@ -37,16 +37,19 @@ const formSchema = z.object({
   status: z.enum(['Empty', 'Half', 'Full']),
 });
 
+type BinFormValues = z.infer<typeof formSchema>;
+
 type BinFormProps = {
   bin?: Bin;
   isEditMode?: boolean;
+  setBins?: React.Dispatch<React.SetStateAction<Bin[]>>;
 };
 
-export function BinForm({ bin, isEditMode = false }: BinFormProps) {
+export function BinForm({ bin, isEditMode = false, setBins }: BinFormProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<BinFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       id: bin?.id || '',
@@ -56,21 +59,53 @@ export function BinForm({ bin, isEditMode = false }: BinFormProps) {
       status: bin?.status || 'Empty',
     },
   });
+  
+  // Reset form when dialog opens for a new bin
+  React.useEffect(() => {
+    if (open && !isEditMode) {
+      form.reset({
+        id: '',
+        lat: 0,
+        lng: 0,
+        wasteLevel: 0,
+        status: 'Empty'
+      });
+    } else if (open && isEditMode && bin) {
+      form.reset({
+        id: bin.id,
+        lat: bin.location.lat,
+        lng: bin.location.lng,
+        wasteLevel: bin.wasteLevel,
+        status: bin.status,
+      });
+    }
+  }, [open, isEditMode, bin, form]);
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+
+  async function onSubmit(values: BinFormValues) {
     const action = isEditMode ? handleUpdateBin : handleAddBin;
     const result = await action(values);
 
     if (result.success) {
+      if (setBins) {
+        const newBinData = {
+            ...values,
+            location: { lat: values.lat, lng: values.lng },
+            lastUpdated: new Date()
+        } as unknown as Bin; // Firestore timestamp will be different, but this is for optimistic UI
+
+        if (isEditMode) {
+            setBins(prev => prev.map(b => b.id === values.id ? { ...b, ...newBinData} : b));
+        } else {
+            setBins(prev => [...prev, newBinData]);
+        }
+      }
+
       toast({
         title: `Bin ${isEditMode ? 'Updated' : 'Added'}`,
         description: `Bin ${values.id} has been successfully ${isEditMode ? 'updated' : 'added'}.`,
       });
-      // In a real app, you would likely refetch the data or update the state here.
-      // For this example, we'll just close the dialog.
       setOpen(false);
-      // NOTE: This will require a page refresh to see changes. For a better UX,
-      // you would pass a state setter function to update the bin list.
     } else {
       toast({
         variant: 'destructive',
@@ -81,7 +116,7 @@ export function BinForm({ bin, isEditMode = false }: BinFormProps) {
   }
   
   const trigger = isEditMode ? (
-    <div className="flex items-center w-full">
+    <div className="flex items-center w-full cursor-pointer">
       <Edit className="mr-2 h-4 w-4"/>
       <span>Edit</span>
     </div>

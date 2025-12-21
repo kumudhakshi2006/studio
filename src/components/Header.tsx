@@ -8,14 +8,14 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { handleSignOut } from '@/app/actions';
 import { NAV_LINKS } from '@/lib/constants';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { user, userProfile, loading } = useAuth();
+  const { user, userProfile, loading } = useUser();
 
   const navLinks = [
     ...NAV_LINKS,

@@ -3,26 +3,22 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut,
+  signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
+import { initializeFirebase } from '@/firebase';
+
 import {
   collection,
   addDoc,
   serverTimestamp,
-  getDocs,
   doc,
-  getDoc,
   setDoc,
   updateDoc,
   deleteDoc,
-  Timestamp,
-  query,
-  orderBy,
 } from 'firebase/firestore';
 import { z } from 'zod';
-import type { Bin, ContactMessage, UserProfile } from '@/lib/types';
+import type { UserProfile } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { predictBinFillLevel } from '@/ai/flows/predict-bin-fill-level';
 import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flows/summarize-contact-form-messages';
@@ -35,6 +31,7 @@ const signUpSchema = z.object({
 });
 
 export async function handleSignUp(values: z.infer<typeof signUpSchema>) {
+    const { auth, firestore } = initializeFirebase();
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
     const user = userCredential.user;
@@ -47,7 +44,7 @@ export async function handleSignUp(values: z.infer<typeof signUpSchema>) {
       displayName: user.displayName,
       role: 'user', // Default role
     };
-    await setDoc(doc(db, 'users', user.uid), userProfile);
+    await setDoc(doc(firestore, 'users', user.uid), userProfile);
 
     return { success: true };
   } catch (error: any) {
@@ -61,6 +58,7 @@ const signInSchema = z.object({
 });
 
 export async function handleSignIn(values: z.infer<typeof signInSchema>) {
+  const { auth } = initializeFirebase();
   try {
     await signInWithEmailAndPassword(auth, values.email, values.password);
     return { success: true };
@@ -70,25 +68,13 @@ export async function handleSignIn(values: z.infer<typeof signInSchema>) {
 }
 
 export async function handleSignOut() {
+  const { auth } = initializeFirebase();
   try {
-    await signOut(auth);
+    await firebaseSignOut(auth);
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
-}
-
-export async function getCurrentUser(): Promise<UserProfile | null> {
-    const user = auth.currentUser;
-    if (!user) return null;
-
-    const userDocRef = doc(db, 'users', user.uid);
-    const docSnap = await getDoc(userDocRef);
-
-    if (docSnap.exists()) {
-        return docSnap.data() as UserProfile;
-    }
-    return null;
 }
 
 // Contact Form Action
@@ -99,8 +85,9 @@ const contactFormSchema = z.object({
 });
 
 export async function handleContactFormSubmission(values: z.infer<typeof contactFormSchema>) {
+  const { firestore } = initializeFirebase();
   try {
-    await addDoc(collection(db, 'contactMessages'), {
+    await addDoc(collection(firestore, 'contactMessages'), {
       ...values,
       createdAt: serverTimestamp(),
     });
@@ -111,17 +98,6 @@ export async function handleContactFormSubmission(values: z.infer<typeof contact
   }
 }
 
-// Bin Actions
-export async function getBins(): Promise<{ success: boolean; data?: Bin[]; error?: string }> {
-  try {
-    const binsCollection = collection(db, 'bins');
-    const binSnapshot = await getDocs(binsCollection);
-    const binList = binSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bin));
-    return { success: true, data: binList };
-  } catch (error) {
-    return { success: false, error: 'Failed to fetch bins.' };
-  }
-}
 
 const binSchema = z.object({
   id: z.string().min(3),
@@ -133,9 +109,10 @@ const binSchema = z.object({
 
 
 export async function handleAddBin(values: z.infer<typeof binSchema>) {
+  const { firestore } = initializeFirebase();
   try {
     const { id, ...binData } = values;
-    await setDoc(doc(db, 'bins', id), {
+    await setDoc(doc(firestore, 'bins', id), {
       location: { lat: binData.lat, lng: binData.lng },
       wasteLevel: binData.wasteLevel,
       status: binData.status,
@@ -150,9 +127,10 @@ export async function handleAddBin(values: z.infer<typeof binSchema>) {
 }
 
 export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
+  const { firestore } = initializeFirebase();
   try {
     const { id, ...binData } = values;
-    const binRef = doc(db, 'bins', id);
+    const binRef = doc(firestore, 'bins', id);
     await updateDoc(binRef, {
       location: { lat: binData.lat, lng: binData.lng },
       wasteLevel: binData.wasteLevel,
@@ -168,26 +146,14 @@ export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
 }
 
 export async function handleDeleteBin(id: string) {
+  const { firestore } = initializeFirebase();
   try {
-    await deleteDoc(doc(db, 'bins', id));
+    await deleteDoc(doc(firestore, 'bins', id));
     revalidatePath('/admin');
     revalidatePath('/dashboard');
     return { success: true };
   } catch (error: any) {
     return { success: false, error: 'Failed to delete bin.' };
-  }
-}
-
-// Admin Actions
-export async function getContactMessages(): Promise<{ success: boolean; data?: ContactMessage[]; error?: string }> {
-  try {
-    const messagesCollection = collection(db, 'contactMessages');
-    const q = query(messagesCollection, orderBy('createdAt', 'desc'));
-    const messageSnapshot = await getDocs(q);
-    const messageList = messageSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as ContactMessage));
-    return { success: true, data: messageList };
-  } catch (error) {
-    return { success: false, error: 'Failed to fetch messages.' };
   }
 }
 
