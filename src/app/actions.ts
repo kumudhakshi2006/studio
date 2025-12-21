@@ -1,16 +1,8 @@
 'use server';
 
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
   signOut as firebaseSignOut,
-  updateProfile,
 } from 'firebase/auth';
-import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-
-
 import {
   collection,
   addDoc,
@@ -19,6 +11,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  getDoc,
 } from 'firebase/firestore';
 import { z } from 'zod';
 import type { UserProfile } from '@/lib/types';
@@ -28,53 +21,7 @@ import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flow
 import { initializeFirebase } from '@/firebase';
 
 function getFirebaseServer() {
-    // Reuse the client-side initialization logic on the server
     return initializeFirebase();
-}
-
-
-// Auth Actions
-const signUpSchema = z.object({
-  displayName: z.string().min(2),
-  email: z.string().email(),
-  password: z.string().min(6),
-});
-
-export async function handleSignUp(values: z.infer<typeof signUpSchema>) {
-    const { auth, firestore } = getFirebaseServer();
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-    const user = userCredential.user;
-    await updateProfile(user, { displayName: values.displayName });
-
-    // Create user profile in Firestore
-    const userProfile: UserProfile = {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      role: 'user', // Default role
-    };
-    await setDoc(doc(firestore, 'users', user.uid), userProfile);
-
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
-  }
-}
-
-const signInSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
-
-export async function handleSignIn(values: z.infer<typeof signInSchema>) {
-  const { auth } = getFirebaseServer();
-  try {
-    await signInWithEmailAndPassword(auth, values.email, values.password);
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
-  }
 }
 
 export async function handleSignOut() {
@@ -86,6 +33,18 @@ export async function handleSignOut() {
     return { success: false, error: error.message };
   }
 }
+
+export async function createFirestoreUser(user: { uid: string, email: string | null, displayName: string | null }) {
+    const { firestore } = getFirebaseServer();
+    const userProfile: UserProfile = {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      role: 'user', // Default role
+    };
+    await setDoc(doc(firestore, 'users', user.uid), userProfile);
+}
+
 
 // Contact Form Action
 const contactFormSchema = z.object({

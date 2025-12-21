@@ -15,9 +15,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { handleSignUp } from '@/app/actions';
+import { createFirestoreUser } from '@/app/actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const formSchema = z.object({
   displayName: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -32,6 +34,7 @@ const formSchema = z.object({
 export default function RegisterPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,19 +46,28 @@ export default function RegisterPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleSignUp(values);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+      await updateProfile(user, { displayName: values.displayName });
 
-    if (result.success) {
+      // Create user profile in Firestore via Server Action
+      await createFirestoreUser({
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+      });
+
       toast({
         title: 'Account Created!',
         description: 'Welcome to WasteWise. You can now log in.',
       });
       router.push('/login');
-    } else {
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
-        description: result.error || 'Could not create your account.',
+        description: error.message || 'Could not create your account.',
       });
     }
   }
