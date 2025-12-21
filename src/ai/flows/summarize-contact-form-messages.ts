@@ -34,9 +34,9 @@ const summarizeContactFormMessagesPrompt = ai.definePrompt({
 
   Summarize the following messages into a concise summary, identifying common themes and issues:
 
-  {% each messages %}
+  {{#each messages}}
   - {{{this}}}
-  {% endeach %}
+  {{/each}}
   `,
 });
 
