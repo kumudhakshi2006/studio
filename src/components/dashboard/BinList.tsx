@@ -57,7 +57,7 @@ export default function BinList({ bins }: BinListProps) {
           <CardContent>
             <div className="text-2xl font-bold">{bin.wasteLevel}% Full</div>
             <p className="text-xs text-muted-foreground mb-2">
-              Last updated {formatLastUpdated(bin.lastUpdated.toDate())}
+              Last updated {bin.lastUpdated ? formatLastUpdated(bin.lastUpdated.toDate()) : 'recently'}
             </p>
             <Progress value={bin.wasteLevel} indicatorClassName={getStatusColor(bin.wasteLevel)} />
           </CardContent>

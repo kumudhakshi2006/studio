@@ -72,7 +72,8 @@ export const columns = ({ setBins }: ColumnsProps): ColumnDef<Bin>[] => [
     accessorKey: 'lastUpdated',
     header: 'Last Updated',
     cell: ({ row }) => {
-      const date = (row.getValue('lastUpdated') as any).toDate();
+      const date = (row.getValue('lastUpdated') as any)?.toDate();
+      if (!date) return null;
       return <span>{format(date, 'PPP p')}</span>;
     },
   },

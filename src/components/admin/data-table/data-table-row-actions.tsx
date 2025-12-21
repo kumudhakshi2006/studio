@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Trash, Edit } from 'lucide-react';
+import { MoreHorizontal, Trash } from 'lucide-react';
 import type { Bin } from '@/lib/types';
 import {
   AlertDialog,
@@ -25,6 +25,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { handleDeleteBin } from '@/app/actions';
 import { BinForm } from '../BinForm';
+import { firebaseConfig } from '@/firebase/config';
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -36,7 +37,7 @@ export function DataTableRowActions<TData>({ row, setBins }: DataTableRowActions
   const { toast } = useToast();
 
   const onDelete = async () => {
-    const result = await handleDeleteBin(bin.id);
+    const result = await handleDeleteBin(firebaseConfig, bin.id);
     if (result.success) {
       setBins((prev) => prev.filter((b) => b.id !== bin.id));
       toast({
@@ -63,7 +64,7 @@ export function DataTableRowActions<TData>({ row, setBins }: DataTableRowActions
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[160px]">
           <DropdownMenuItem asChild>
-             <BinForm bin={bin} isEditMode={true} />
+             <BinForm bin={bin} isEditMode={true} setBins={setBins} />
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <AlertDialogTrigger asChild>

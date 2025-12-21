@@ -6,7 +6,10 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth';
-import { initializeFirebase } from '@/firebase';
+import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
 
 import {
   collection,
@@ -23,6 +26,15 @@ import { revalidatePath } from 'next/cache';
 import { predictBinFillLevel } from '@/ai/flows/predict-bin-fill-level';
 import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flows/summarize-contact-form-messages';
 
+function initializeFirebaseServer(options: FirebaseOptions) {
+    const apps = getApps();
+    const app = apps.length > 0 ? apps[0] : initializeApp(options);
+    const auth = getAuth(app);
+    const firestore = getFirestore(app);
+    return { app, auth, firestore };
+}
+
+
 // Auth Actions
 const signUpSchema = z.object({
   displayName: z.string().min(2),
@@ -30,8 +42,8 @@ const signUpSchema = z.object({
   password: z.string().min(6),
 });
 
-export async function handleSignUp(values: z.infer<typeof signUpSchema>) {
-    const { auth, firestore } = initializeFirebase();
+export async function handleSignUp(config: FirebaseOptions, values: z.infer<typeof signUpSchema>) {
+    const { auth, firestore } = initializeFirebaseServer(config);
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
     const user = userCredential.user;
@@ -57,8 +69,8 @@ const signInSchema = z.object({
   password: z.string().min(6),
 });
 
-export async function handleSignIn(values: z.infer<typeof signInSchema>) {
-  const { auth } = initializeFirebase();
+export async function handleSignIn(config: FirebaseOptions, values: z.infer<typeof signInSchema>) {
+  const { auth } = initializeFirebaseServer(config);
   try {
     await signInWithEmailAndPassword(auth, values.email, values.password);
     return { success: true };
@@ -67,8 +79,8 @@ export async function handleSignIn(values: z.infer<typeof signInSchema>) {
   }
 }
 
-export async function handleSignOut() {
-  const { auth } = initializeFirebase();
+export async function handleSignOut(config: FirebaseOptions) {
+  const { auth } = initializeFirebaseServer(config);
   try {
     await firebaseSignOut(auth);
     return { success: true };
@@ -84,8 +96,8 @@ const contactFormSchema = z.object({
   message: z.string().min(10),
 });
 
-export async function handleContactFormSubmission(values: z.infer<typeof contactFormSchema>) {
-  const { firestore } = initializeFirebase();
+export async function handleContactFormSubmission(config: FirebaseOptions, values: z.infer<typeof contactFormSchema>) {
+  const { firestore } = initializeFirebaseServer(config);
   try {
     await addDoc(collection(firestore, 'contactMessages'), {
       ...values,
@@ -108,8 +120,8 @@ const binSchema = z.object({
 });
 
 
-export async function handleAddBin(values: z.infer<typeof binSchema>) {
-  const { firestore } = initializeFirebase();
+export async function handleAddBin(config: FirebaseOptions, values: z.infer<typeof binSchema>) {
+  const { firestore } = initializeFirebaseServer(config);
   try {
     const { id, ...binData } = values;
     await setDoc(doc(firestore, 'bins', id), {
@@ -126,8 +138,8 @@ export async function handleAddBin(values: z.infer<typeof binSchema>) {
   }
 }
 
-export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
-  const { firestore } = initializeFirebase();
+export async function handleUpdateBin(config: FirebaseOptions, values: z.infer<typeof binSchema>) {
+  const { firestore } = initializeFirebaseServer(config);
   try {
     const { id, ...binData } = values;
     const binRef = doc(firestore, 'bins', id);
@@ -145,8 +157,8 @@ export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
   }
 }
 
-export async function handleDeleteBin(id: string) {
-  const { firestore } = initializeFirebase();
+export async function handleDeleteBin(config: FirebaseOptions, id: string) {
+  const { firestore } = initializeFirebaseServer(config);
   try {
     await deleteDoc(doc(firestore, 'bins', id));
     revalidatePath('/admin');

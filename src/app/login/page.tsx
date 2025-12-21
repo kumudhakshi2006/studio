@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleSignIn } from '@/app/actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { firebaseConfig } from '@/firebase/config';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -41,7 +42,7 @@ export default function LoginPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleSignIn(values);
+    const result = await handleSignIn(firebaseConfig, values);
 
     if (result.success) {
       toast({

@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { handleSignUp } from '@/app/actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { firebaseConfig } from '@/firebase/config';
 
 const formSchema = z.object({
   displayName: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -43,7 +44,7 @@ export default function RegisterPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleSignUp(values);
+    const result = await handleSignUp(firebaseConfig, values);
 
     if (result.success) {
       toast({

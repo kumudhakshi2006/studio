@@ -11,6 +11,7 @@ import { Logo } from '@/components/Logo';
 import { useUser } from '@/firebase';
 import { handleSignOut } from '@/app/actions';
 import { NAV_LINKS } from '@/lib/constants';
+import { firebaseConfig } from '@/firebase/config';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,6 +23,10 @@ export default function Header() {
     ...(user ? [{ href: '/dashboard', label: 'Dashboard' }] : []),
     ...(userProfile?.role === 'admin' ? [{ href: '/admin', label: 'Admin' }] : []),
   ];
+  
+  const onSignOut = async () => {
+    await handleSignOut(firebaseConfig);
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -59,7 +64,7 @@ export default function Header() {
             <div className="flex items-center gap-4">
               {!loading && (
                 user ? (
-                  <form action={handleSignOut}>
+                  <form action={onSignOut}>
                     <Button variant="outline">Sign Out</Button>
                   </form>
                 ) : (
@@ -98,7 +103,7 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-2">
             {!loading && (
               user ? (
-                <form action={handleSignOut}>
+                <form action={onSignOut}>
                   <Button variant="outline">Sign Out</Button>
                 </form>
               ) : (
