@@ -1,20 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
-import { useUser } from '@/firebase';
-import { handleSignOut } from '@/app/actions';
+import { useUser, useAuth } from '@/firebase';
 import { NAV_LINKS } from '@/lib/constants';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
+  const { toast } = useToast();
   const { user, userProfile, loading } = useUser();
 
   const navLinks = [
@@ -24,7 +28,20 @@ export default function Header() {
   ];
   
   const onSignOut = async () => {
-    await handleSignOut();
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Signed Out',
+        description: "You have been successfully signed out.",
+      });
+      router.push('/');
+    } catch (error: any) {
+       toast({
+        variant: 'destructive',
+        title: 'Sign Out Failed',
+        description: error.message,
+      });
+    }
   }
 
   return (
@@ -63,9 +80,7 @@ export default function Header() {
             <div className="flex items-center gap-4">
               {!loading && (
                 user ? (
-                  <form action={onSignOut}>
-                    <Button variant="outline">Sign Out</Button>
-                  </form>
+                  <Button variant="outline" onClick={onSignOut}>Sign Out</Button>
                 ) : (
                   <>
                     <Button asChild variant="ghost">
@@ -102,9 +117,7 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-2">
             {!loading && (
               user ? (
-                <form action={onSignOut}>
-                  <Button variant="outline">Sign Out</Button>
-                </form>
+                <Button variant="outline" onClick={onSignOut}>Sign Out</Button>
               ) : (
                 <>
                   <Button asChild variant="ghost">
