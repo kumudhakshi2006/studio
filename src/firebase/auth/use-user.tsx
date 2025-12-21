@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '../provider';
 import type { UserProfile } from '@/lib/types';
 import { useMemo } from 'react';
@@ -29,12 +29,14 @@ export function useUser() {
               uid: firebaseUser.uid,
               email: firebaseUser.email,
               displayName: firebaseUser.displayName,
-              role: 'user',
+              role: 'user', // Default role
             };
+            // Create the document in Firestore
+            await setDoc(userDocRef, newUserProfile);
             setUserProfile(newUserProfile);
           }
         } catch (error) {
-          console.error("Error fetching user profile:", error);
+          console.error("Error fetching or creating user profile:", error);
           setUserProfile(null);
         }
 
