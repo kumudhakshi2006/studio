@@ -15,10 +15,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { handleSignIn } from '@/app/actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { firebaseConfig } from '@/firebase/config';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'firebase/auth';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -27,34 +28,40 @@ const formSchema = z.object({
   password: z.string().min(6, {
     message: 'Password must be at least 6 characters.',
   }),
+  rememberMe: z.boolean().default(false).optional(),
 });
 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleSignIn(firebaseConfig, values);
+    try {
+      const persistence = values.rememberMe ? browserLocalPersistence : browserSessionPersistence;
+      await setPersistence(auth, persistence);
+      
+      await signInWithEmailAndPassword(auth, values.email, values.password);
 
-    if (result.success) {
       toast({
         title: 'Login Successful',
         description: 'Welcome back!',
       });
       router.push('/dashboard');
-    } else {
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: result.error || 'Invalid email or password.',
+        description: error.message || 'Invalid email or password.',
       });
     }
   }
@@ -93,6 +100,25 @@ export default function LoginPage() {
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="rememberMe"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          Remember me
+                        </FormLabel>
+                      </div>
                     </FormItem>
                   )}
                 />

@@ -28,6 +28,9 @@ import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flow
 
 function initializeFirebaseServer(options: FirebaseOptions) {
     const apps = getApps();
+    if (!options.apiKey) {
+        throw new Error('Missing NEXT_PUBLIC_FIREBASE_API_KEY environment variable');
+    }
     const app = apps.length > 0 ? apps[0] : initializeApp(options);
     const auth = getAuth(app);
     const firestore = getFirestore(app);
