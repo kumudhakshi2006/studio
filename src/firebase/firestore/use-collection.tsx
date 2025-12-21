@@ -7,25 +7,17 @@ import {
   type Query,
   type DocumentData,
 } from 'firebase/firestore';
-import { useEffect, useMemo, useState } from 'react';
-
-interface UseCollectionOptions {
-  deps?: any[];
-}
+import { useEffect, useState, useMemo } from 'react';
 
 export function useCollection<T extends DocumentData>(
-  ref: CollectionReference<T> | Query<T> | null,
-  options: UseCollectionOptions = {}
+  ref: CollectionReference<T> | Query<T> | null
 ) {
-  const { deps = [] } = options;
   const [data, setData] = useState<T[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const memoizedRef = useMemo(() => ref, deps);
-
   useEffect(() => {
-    if (!memoizedRef) {
+    if (!ref) {
       setLoading(false);
       setData([]);
       return;
@@ -34,7 +26,7 @@ export function useCollection<T extends DocumentData>(
     setLoading(true);
 
     const unsubscribe = onSnapshot(
-      memoizedRef,
+      ref,
       (snapshot) => {
         const docs = snapshot.docs.map(
           (doc) => ({ ...doc.data(), id: doc.id } as T)
@@ -51,7 +43,10 @@ export function useCollection<T extends DocumentData>(
     );
 
     return () => unsubscribe();
-  }, [memoizedRef]);
+  // We are intentionally not including ref in the dependency array.
+  // The creator of the ref is responsible for memoizing it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref]);
 
   const value = useMemo(() => ({ data, loading, error }), [data, loading, error]);
 
