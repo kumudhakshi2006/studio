@@ -25,16 +25,11 @@ import type { UserProfile } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { predictBinFillLevel } from '@/ai/flows/predict-bin-fill-level';
 import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flows/summarize-contact-form-messages';
+import { initializeFirebase } from '@/firebase';
 
-function initializeFirebaseServer(options: FirebaseOptions) {
-    const apps = getApps();
-    if (!options.apiKey) {
-        throw new Error('Missing NEXT_PUBLIC_FIREBASE_API_KEY environment variable');
-    }
-    const app = apps.length > 0 ? apps[0] : initializeApp(options);
-    const auth = getAuth(app);
-    const firestore = getFirestore(app);
-    return { app, auth, firestore };
+function getFirebaseServer() {
+    // Reuse the client-side initialization logic on the server
+    return initializeFirebase();
 }
 
 
@@ -45,8 +40,8 @@ const signUpSchema = z.object({
   password: z.string().min(6),
 });
 
-export async function handleSignUp(config: FirebaseOptions, values: z.infer<typeof signUpSchema>) {
-    const { auth, firestore } = initializeFirebaseServer(config);
+export async function handleSignUp(values: z.infer<typeof signUpSchema>) {
+    const { auth, firestore } = getFirebaseServer();
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
     const user = userCredential.user;
@@ -72,8 +67,8 @@ const signInSchema = z.object({
   password: z.string().min(6),
 });
 
-export async function handleSignIn(config: FirebaseOptions, values: z.infer<typeof signInSchema>) {
-  const { auth } = initializeFirebaseServer(config);
+export async function handleSignIn(values: z.infer<typeof signInSchema>) {
+  const { auth } = getFirebaseServer();
   try {
     await signInWithEmailAndPassword(auth, values.email, values.password);
     return { success: true };
@@ -82,8 +77,8 @@ export async function handleSignIn(config: FirebaseOptions, values: z.infer<type
   }
 }
 
-export async function handleSignOut(config: FirebaseOptions) {
-  const { auth } = initializeFirebaseServer(config);
+export async function handleSignOut() {
+  const { auth } = getFirebaseServer();
   try {
     await firebaseSignOut(auth);
     return { success: true };
@@ -99,8 +94,8 @@ const contactFormSchema = z.object({
   message: z.string().min(10),
 });
 
-export async function handleContactFormSubmission(config: FirebaseOptions, values: z.infer<typeof contactFormSchema>) {
-  const { firestore } = initializeFirebaseServer(config);
+export async function handleContactFormSubmission(values: z.infer<typeof contactFormSchema>) {
+  const { firestore } = getFirebaseServer();
   try {
     await addDoc(collection(firestore, 'contactMessages'), {
       ...values,
@@ -123,8 +118,8 @@ const binSchema = z.object({
 });
 
 
-export async function handleAddBin(config: FirebaseOptions, values: z.infer<typeof binSchema>) {
-  const { firestore } = initializeFirebaseServer(config);
+export async function handleAddBin(values: z.infer<typeof binSchema>) {
+  const { firestore } = getFirebaseServer();
   try {
     const { id, ...binData } = values;
     await setDoc(doc(firestore, 'bins', id), {
@@ -141,8 +136,8 @@ export async function handleAddBin(config: FirebaseOptions, values: z.infer<type
   }
 }
 
-export async function handleUpdateBin(config: FirebaseOptions, values: z.infer<typeof binSchema>) {
-  const { firestore } = initializeFirebaseServer(config);
+export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
+  const { firestore } = getFirebaseServer();
   try {
     const { id, ...binData } = values;
     const binRef = doc(firestore, 'bins', id);
@@ -160,8 +155,8 @@ export async function handleUpdateBin(config: FirebaseOptions, values: z.infer<t
   }
 }
 
-export async function handleDeleteBin(config: FirebaseOptions, id: string) {
-  const { firestore } = initializeFirebaseServer(config);
+export async function handleDeleteBin(id: string) {
+  const { firestore } = getFirebaseServer();
   try {
     await deleteDoc(doc(firestore, 'bins', id));
     revalidatePath('/admin');

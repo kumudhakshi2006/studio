@@ -17,7 +17,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { handleContactFormSubmission } from '@/app/actions';
-import { firebaseConfig } from '@/firebase/config';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -46,7 +45,7 @@ export default function ContactPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await handleContactFormSubmission(firebaseConfig, values);
+    const result = await handleContactFormSubmission(values);
 
     if (result.success) {
       toast({

@@ -11,7 +11,6 @@ import { Logo } from '@/components/Logo';
 import { useUser } from '@/firebase';
 import { handleSignOut } from '@/app/actions';
 import { NAV_LINKS } from '@/lib/constants';
-import { firebaseConfig } from '@/firebase/config';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,7 +24,7 @@ export default function Header() {
   ];
   
   const onSignOut = async () => {
-    await handleSignOut(firebaseConfig);
+    await handleSignOut();
   }
 
   return (

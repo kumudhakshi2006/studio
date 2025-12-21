@@ -25,7 +25,6 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { handleDeleteBin } from '@/app/actions';
 import { BinForm } from '../BinForm';
-import { firebaseConfig } from '@/firebase/config';
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -37,7 +36,7 @@ export function DataTableRowActions<TData>({ row, setBins }: DataTableRowActions
   const { toast } = useToast();
 
   const onDelete = async () => {
-    const result = await handleDeleteBin(firebaseConfig, bin.id);
+    const result = await handleDeleteBin(bin.id);
     if (result.success) {
       setBins((prev) => prev.filter((b) => b.id !== bin.id));
       toast({

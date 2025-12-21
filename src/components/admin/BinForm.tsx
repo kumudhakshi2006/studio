@@ -28,7 +28,6 @@ import type { Bin } from '@/lib/types';
 import { useState } from 'react';
 import { PlusCircle, Edit } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { firebaseConfig } from '@/firebase/config';
 
 const formSchema = z.object({
   id: z.string().min(3, 'Bin ID must be at least 3 characters.'),
@@ -85,7 +84,7 @@ export function BinForm({ bin, isEditMode = false, setBins }: BinFormProps) {
 
   async function onSubmit(values: BinFormValues) {
     const action = isEditMode ? handleUpdateBin : handleAddBin;
-    const result = await action(firebaseConfig, values);
+    const result = await action(values);
 
     if (result.success) {
       if (setBins) {
