@@ -16,13 +16,12 @@ export function useDoc<T extends DocumentData>(
 
   useEffect(() => {
     if (!ref) {
-      setLoading(false);
       setData(null);
+      setLoading(false);
       return;
     }
-
-    setLoading(true);
     
+    setLoading(true);
     const unsubscribe = onSnapshot(
       ref,
       (snapshot) => {
@@ -42,9 +41,8 @@ export function useDoc<T extends DocumentData>(
     );
 
     return () => unsubscribe();
-  // We are intentionally not including ref in the dependency array.
-  // The creator of the ref is responsible for memoizing it.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The ref object is memoized in the component that calls this hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
   const value = useMemo(() => ({ data, loading, error }), [data, loading, error]);

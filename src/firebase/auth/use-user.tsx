@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useAuth, useFirestore } from '../provider';
 import type { UserProfile } from '@/lib/types';
-import { useMemo } from 'react';
 
 export function useUser() {
   const auth = useAuth();
@@ -39,7 +38,6 @@ export function useUser() {
           console.error("Error fetching or creating user profile:", error);
           setUserProfile(null);
         }
-
       } else {
         setUser(null);
         setUserProfile(null);
@@ -50,7 +48,9 @@ export function useUser() {
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  const value = useMemo(() => ({ user, userProfile, loading }), [user, userProfile, loading]);
+  const value = useMemo(() => {
+    return { user, userProfile, loading };
+  }, [user, userProfile, loading]);
 
   return value;
 }

@@ -2,7 +2,6 @@
 
 import {
   onSnapshot,
-  query,
   type CollectionReference,
   type Query,
   type DocumentData,
@@ -18,13 +17,12 @@ export function useCollection<T extends DocumentData>(
 
   useEffect(() => {
     if (!ref) {
-      setLoading(false);
       setData([]);
+      setLoading(false);
       return;
     }
 
     setLoading(true);
-
     const unsubscribe = onSnapshot(
       ref,
       (snapshot) => {
@@ -43,8 +41,7 @@ export function useCollection<T extends DocumentData>(
     );
 
     return () => unsubscribe();
-  // We are intentionally not including ref in the dependency array.
-  // The creator of the ref is responsible for memoizing it.
+  // The ref object is memoized in the component that calls this hook.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
