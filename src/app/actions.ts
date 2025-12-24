@@ -1,9 +1,6 @@
 'use server';
 
 import {
-  signOut as firebaseSignOut,
-} from 'firebase/auth';
-import {
   collection,
   addDoc,
   serverTimestamp,
@@ -20,13 +17,10 @@ import { predictBinFillLevel } from '@/ai/flows/predict-bin-fill-level';
 import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flows/summarize-contact-form-messages';
 import { initializeFirebase } from '@/firebase';
 
-function getFirebaseServer() {
-    // This ensures we use the same singleton instance as the rest of the app
-    return initializeFirebase();
-}
+// Get the singleton instance of Firebase services
+const { firestore } = initializeFirebase();
 
 export async function createFirestoreUser(user: { uid: string, email: string | null, displayName: string | null }) {
-    const { firestore } = getFirebaseServer();
     const userRef = doc(firestore, 'users', user.uid);
     const userDoc = await getDoc(userRef);
 
@@ -51,7 +45,6 @@ const contactFormSchema = z.object({
 });
 
 export async function handleContactFormSubmission(values: z.infer<typeof contactFormSchema>) {
-  const { firestore } = getFirebaseServer();
   try {
     await addDoc(collection(firestore, 'contactMessages'), {
       ...values,
@@ -75,7 +68,6 @@ const binSchema = z.object({
 
 
 export async function handleAddBin(values: z.infer<typeof binSchema>) {
-  const { firestore } = getFirebaseServer();
   try {
     const { id, ...binData } = values;
     await setDoc(doc(firestore, 'bins', id), {
@@ -93,7 +85,6 @@ export async function handleAddBin(values: z.infer<typeof binSchema>) {
 }
 
 export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
-  const { firestore } = getFirebaseServer();
   try {
     const { id, ...binData } = values;
     const binRef = doc(firestore, 'bins', id);
@@ -112,7 +103,6 @@ export async function handleUpdateBin(values: z.infer<typeof binSchema>) {
 }
 
 export async function handleDeleteBin(id: string) {
-  const { firestore } = getFirebaseServer();
   try {
     await deleteDoc(doc(firestore, 'bins', id));
     revalidatePath('/admin');

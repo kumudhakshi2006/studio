@@ -4,11 +4,9 @@ import { ReactNode } from 'react';
 import { FirebaseProvider } from './provider';
 import { initializeFirebase } from '.';
 
-// It is important to create the provider as a separate client component
-// to ensure that the firebase instances are created only once.
-// https://github.com/firebase/firebase-js-sdk/issues/7930
-const firebase = initializeFirebase();
-
+// This component ensures Firebase is initialized once on the client
+// and provides the singleton instance to all child components.
 export function FirebaseClientProvider({ children }: { children: ReactNode }) {
+  const firebase = initializeFirebase();
   return <FirebaseProvider value={firebase}>{children}</FirebaseProvider>;
 }
