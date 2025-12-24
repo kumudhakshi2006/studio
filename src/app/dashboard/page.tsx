@@ -49,7 +49,7 @@ export default function DashboardPage() {
   const binsCollection = collection(firestore, 'bins');
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  const displayBins = !binsLoading && bins && bins.length > 0 ? bins : mockBins;
+  const displayBins = bins && bins.length > 0 ? bins : mockBins;
 
   if (userLoading) {
     return (
