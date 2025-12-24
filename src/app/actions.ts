@@ -21,28 +21,25 @@ import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flow
 import { initializeFirebase } from '@/firebase';
 
 function getFirebaseServer() {
+    // This ensures we use the same singleton instance as the rest of the app
     return initializeFirebase();
-}
-
-export async function handleSignOut() {
-  const { auth } = getFirebaseServer();
-  try {
-    await firebaseSignOut(auth);
-    return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
-  }
 }
 
 export async function createFirestoreUser(user: { uid: string, email: string | null, displayName: string | null }) {
     const { firestore } = getFirebaseServer();
-    const userProfile: UserProfile = {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName,
-      role: 'user', // Default role
-    };
-    await setDoc(doc(firestore, 'users', user.uid), userProfile);
+    const userRef = doc(firestore, 'users', user.uid);
+    const userDoc = await getDoc(userRef);
+
+    // Only create the user document if it doesn't already exist
+    if (!userDoc.exists()) {
+        const userProfile: UserProfile = {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            role: 'user', // Default role
+        };
+        await setDoc(userRef, userProfile);
+    }
 }
 
 
