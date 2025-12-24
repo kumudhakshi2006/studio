@@ -9,16 +9,31 @@ import {
   updateDoc,
   deleteDoc,
   getDoc,
+  getFirestore,
 } from 'firebase/firestore';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { z } from 'zod';
 import type { UserProfile } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { predictBinFillLevel } from '@/ai/flows/predict-bin-fill-level';
 import { summarizeContactFormMessages as summarizeMessagesFlow } from '@/ai/flows/summarize-contact-form-messages';
-import { initializeFirebase } from '@/firebase';
+import { firebaseConfig } from '@/firebase/config';
 
-// Get the singleton instance of Firebase services
-const { firestore } = initializeFirebase();
+// --- Server-Side Firebase Initialization ---
+// This ensures we have a single instance for server actions.
+const getFirebaseAdminApp = () => {
+    const apps = getApps();
+    const name = 'server-actions-app';
+    const existingApp = apps.find(app => app.name === name);
+    if (existingApp) {
+        return existingApp;
+    }
+    return initializeApp(firebaseConfig, name);
+};
+
+const firestore = getFirestore(getFirebaseAdminApp());
+// --- End Server-Side Firebase Initialization ---
+
 
 export async function createFirestoreUser(user: { uid: string, email: string | null, displayName: string | null }) {
     const userRef = doc(firestore, 'users', user.uid);
