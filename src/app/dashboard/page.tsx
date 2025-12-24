@@ -1,6 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
 import { useUser, useFirestore, useCollection } from '@/firebase';
 import { redirect } from 'next/navigation';
 import BinList from '@/components/dashboard/BinList';
@@ -9,6 +8,39 @@ import BinsMap from '@/components/dashboard/BinsMap';
 import { collection } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Timestamp } from 'firebase/firestore';
+
+const mockBins: Bin[] = [
+  {
+    id: 'bin-mock-001',
+    location: { lat: 40.7128, lng: -74.006 },
+    wasteLevel: 92,
+    status: 'Full',
+    lastUpdated: Timestamp.now(),
+  },
+  {
+    id: 'bin-mock-002',
+    location: { lat: 40.7228, lng: -74.016 },
+    wasteLevel: 45,
+    status: 'Half',
+    lastUpdated: Timestamp.now(),
+  },
+  {
+    id: 'bin-mock-003',
+    location: { lat: 40.7028, lng: -73.996 },
+    wasteLevel: 15,
+    status: 'Empty',
+    lastUpdated: Timestamp.now(),
+  },
+    {
+    id: 'bin-mock-004',
+    location: { lat: 40.7328, lng: -74.001 },
+    wasteLevel: 78,
+    status: 'Half',
+    lastUpdated: Timestamp.now(),
+  },
+];
+
 
 export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
@@ -16,6 +48,8 @@ export default function DashboardPage() {
 
   const binsCollection = collection(firestore, 'bins');
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
+
+  const displayBins = !binsLoading && bins && bins.length > 0 ? bins : mockBins;
 
   if (userLoading) {
     return (
@@ -57,14 +91,14 @@ export default function DashboardPage() {
         <div className="lg:col-span-1">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
-            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={bins || []} />}
+            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBins} />}
           </div>
         </div>
         <div className="lg:col-span-2">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Locations</h2>
           <div className="h-[400px] md:h-[600px] rounded-lg overflow-hidden shadow-md">
             <BinsMapWrapper>
-              {binsLoading ? <Skeleton className="h-full w-full" /> : <BinsMap bins={bins || []} />}
+              {binsLoading ? <Skeleton className="h-full w-full" /> : <BinsMap bins={displayBins} />}
             </BinsMapWrapper>
           </div>
         </div>
