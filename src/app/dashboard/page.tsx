@@ -9,6 +9,7 @@ import { collection } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Timestamp } from 'firebase/firestore';
+import { useMemo } from 'react';
 
 const mockBins: Bin[] = [
   {
@@ -46,10 +47,14 @@ export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
   const firestore = useFirestore();
 
-  const binsCollection = collection(firestore, 'bins');
+  const binsCollection = useMemo(() => {
+      if (!firestore) return null;
+      return collection(firestore, 'bins');
+  }, [firestore]);
+  
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  const displayBins = bins && bins.length > 0 ? bins : mockBins;
+  const displayBins = (!binsLoading && bins && bins.length > 0) ? bins : mockBins;
 
   if (userLoading) {
     return (
