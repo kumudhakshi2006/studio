@@ -2,7 +2,7 @@
 
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Bin } from '@/lib/types';
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, memo } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -37,7 +37,7 @@ function ChangeView({ center, zoom }: { center: L.LatLngExpression, zoom: number
   return null;
 }
 
-export default function BinsMap({ bins }: BinsMapProps) {
+const BinsMapComponent = ({ bins }: BinsMapProps) => {
     
   const center = useMemo(() => {
     if (bins.length > 0) {
@@ -70,3 +70,9 @@ export default function BinsMap({ bins }: BinsMapProps) {
     </MapContainer>
   );
 }
+
+// Memoize the component to prevent re-renders unless props change
+const BinsMap = memo(BinsMapComponent);
+BinsMap.displayName = 'BinsMap';
+
+export default BinsMap;
