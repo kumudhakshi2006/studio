@@ -3,13 +3,18 @@
 import { useUser, useFirestore, useCollection } from '@/firebase';
 import { redirect } from 'next/navigation';
 import BinList from '@/components/dashboard/BinList';
-import BinsMapWrapper from '@/components/dashboard/BinsMapWrapper';
-import BinsMap from '@/components/dashboard/BinsMap';
 import { collection } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Timestamp } from 'firebase/firestore';
 import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
+
+const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
+
 
 const mockBins: Bin[] = [
   {
@@ -102,9 +107,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-2">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Locations</h2>
           <div className="h-[400px] md:h-[600px] rounded-lg overflow-hidden shadow-md">
-            <BinsMapWrapper>
-              {binsLoading ? <Skeleton className="h-full w-full" /> : <BinsMap bins={displayBins} />}
-            </BinsMapWrapper>
+            <BinsMap bins={displayBins} />
           </div>
         </div>
       </div>

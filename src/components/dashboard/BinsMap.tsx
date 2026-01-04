@@ -1,9 +1,28 @@
 'use client';
 
-import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import type { Bin } from '@/lib/types';
-import { Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+// Fix for default Leaflet icon path issue with webpack
+import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import iconUrl from 'leaflet/dist/images/marker-icon.png';
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+
+const defaultIcon = L.icon({
+  iconRetinaUrl: iconRetinaUrl.src,
+  iconUrl: iconUrl.src,
+  shadowUrl: shadowUrl.src,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  tooltipAnchor: [16, -28],
+  shadowSize: [41, 41],
+});
+
+L.Marker.prototype.options.icon = defaultIcon;
 
 type BinsMapProps = {
   bins: Bin[];
@@ -20,25 +39,26 @@ export default function BinsMap({ bins }: BinsMapProps) {
     return { lat: 40.7128, lng: -74.006 }; // Default to NYC if no bins
   }, [bins]);
 
+  const mapKey = useMemo(() => JSON.stringify(center), [center]);
+  
   return (
-    <Map
-      style={{ width: '100%', height: '100%' }}
-      defaultCenter={center}
-      defaultZoom={12}
-      gestureHandling={'greedy'}
-      disableDefaultUI={true}
-      mapId="wastewise-map"
-    >
+    <MapContainer key={mapKey} center={[center.lat, center.lng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
       {bins.map((bin) => {
-        const color = bin.status === 'Full' ? '#ef4444' : bin.status === 'Half' ? '#f59e0b' : '#388E3C';
+        // You can create custom icons based on bin status here if needed
         return (
-          <AdvancedMarker key={bin.id} position={bin.location} title={`Bin ${bin.id}: ${bin.wasteLevel}%`}>
-            <div className="p-1 rounded-full" style={{ background: color }}>
-              <Trash2 className="h-5 w-5 text-white" />
-            </div>
-          </AdvancedMarker>
+          <Marker key={bin.id} position={[bin.location.lat, bin.location.lng]}>
+            <Popup>
+              <b>Bin ID:</b> {bin.id}<br/>
+              <b>Status:</b> {bin.status}<br/>
+              <b>Fill Level:</b> {bin.wasteLevel}%
+            </Popup>
+          </Marker>
         );
       })}
-    </Map>
+    </MapContainer>
   );
 }
