@@ -6,7 +6,6 @@ import { collection, Timestamp } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
 
 // Use mock data for a better initial experience if the database is empty.
 const mockBins: Bin[] = [
@@ -16,10 +15,6 @@ const mockBins: Bin[] = [
     { id: 'bin-mock-004', location: { lat: 22.5726, lng: 88.3639 }, wasteLevel: 95, status: 'Full', lastUpdated: Timestamp.now() },
 ];
 
-const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
-  ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
-});
 
 export default function DashboardClient() {
   const firestore = useFirestore();
@@ -43,10 +38,10 @@ export default function DashboardClient() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-      <div className="lg:col-span-1">
+    <div className="mt-8">
+      <div>
         <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
-        <div className="max-h-[65vh] lg:max-h-[75vh] overflow-y-auto pr-2">
+        <div className="max-h-[80vh] overflow-y-auto pr-2">
           {binsLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-24 w-full" />
@@ -57,9 +52,6 @@ export default function DashboardClient() {
             <BinList bins={displayBins} />
           )}
         </div>
-      </div>
-      <div className="lg:col-span-2 h-[400px] lg:h-auto lg:max-h-[85vh] rounded-lg overflow-hidden shadow-lg">
-         <BinsMap bins={displayBins} />
       </div>
     </div>
   );
