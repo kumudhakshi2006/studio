@@ -31,18 +31,10 @@ export default function DashboardClient() {
 
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  const displayBinsForList = useMemo(() => {
+  const displayBins = useMemo(() => {
     if (binsLoading) return [];
     if (!bins || bins.length === 0) return mockBins;
     return bins;
-  }, [bins, binsLoading]);
-
-  // The map should only display real data to prevent re-renders from data source switches.
-  const displayBinsForMap = useMemo(() => {
-      if (binsLoading || !bins) return [];
-      if (bins.length > 0) return bins;
-      // Also show mock bins on map if firestore is empty
-      return mockBins;
   }, [bins, binsLoading]);
 
 
@@ -62,12 +54,12 @@ export default function DashboardClient() {
               <Skeleton className="h-24 w-full" />
             </div>
           ) : (
-            <BinList bins={displayBinsForList} />
+            <BinList bins={displayBins} />
           )}
         </div>
       </div>
       <div className="lg:col-span-2 h-[400px] lg:h-auto lg:max-h-[85vh] rounded-lg overflow-hidden shadow-lg">
-         <BinsMap bins={displayBinsForMap} />
+         <BinsMap bins={displayBins} />
       </div>
     </div>
   );
