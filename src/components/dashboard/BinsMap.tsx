@@ -28,7 +28,7 @@ export default function BinsMap({ bins }: BinsMapProps) {
 
     const center = { lat: 20.5937, lng: 78.9629 }; // Centered on India
 
-    // This is the direct fix provided by the user.
+    // This is the direct fix.
     // It resets leaflet's internal ID for the map container if it already exists.
     // This forcefully allows Leaflet to re-initialize the map without errors during hot-reloads or re-renders.
     const mapContainer = document.getElementById('map');
