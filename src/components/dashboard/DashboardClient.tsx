@@ -6,7 +6,6 @@ import { collection, Timestamp } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
 
 const mockBins: Bin[] = [
     {
@@ -39,13 +38,6 @@ const mockBins: Bin[] = [
     },
 ];
 
-// Dynamically import the map component to ensure it only runs on the client-side
-const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[600px] w-full" />,
-});
-
-
 export default function DashboardClient() {
   const firestore = useFirestore();
 
@@ -64,15 +56,12 @@ export default function DashboardClient() {
   }
   
   return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-        <div className="lg:col-span-1">
+      <div className="mt-8">
+        <div className="mx-auto max-w-2xl">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
             {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBinsForList} />}
           </div>
-        </div>
-        <div className="lg:col-span-2">
-           <BinsMap bins={bins || []} />
         </div>
       </div>
   );
