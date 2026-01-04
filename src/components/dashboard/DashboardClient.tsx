@@ -6,6 +6,12 @@ import { collection, Timestamp } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
+
+const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 
 const mockBins: Bin[] = [
     {
@@ -48,20 +54,22 @@ export default function DashboardClient() {
   
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  // Use mock data for the list only if there's no real data and it's not loading
-  const displayBinsForList = !binsLoading && bins && bins.length === 0 ? mockBins : bins || [];
+  const displayBins = !binsLoading && bins && bins.length === 0 ? mockBins : bins || [];
 
   if (error) {
     return <div className="text-destructive mt-4">Error loading bins: {error.message}</div>;
   }
   
   return (
-      <div className="mt-8">
-        <div className="mx-auto max-w-2xl">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
+        <div className="lg:col-span-1">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
-            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBinsForList} />}
+            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBins} />}
           </div>
+        </div>
+        <div className="lg:col-span-2 h-[650px]">
+           <BinsMap bins={displayBins} />
         </div>
       </div>
   );
