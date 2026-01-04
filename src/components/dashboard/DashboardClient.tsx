@@ -6,13 +6,7 @@ import { collection } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
 import { Timestamp } from 'firebase/firestore';
-
-const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
-  ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
-});
 
 const mockBins: Bin[] = [
     {
@@ -63,17 +57,11 @@ export default function DashboardClient() {
   }
   
   return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-        <div className="lg:col-span-1">
+      <div className="mt-8">
+        <div>
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
             {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBins} />}
-          </div>
-        </div>
-        <div className="lg:col-span-2">
-          <h2 className="text-2xl font-bold mb-4 font-headline">Bin Locations</h2>
-          <div className="h-[400px] md:h-[600px] rounded-lg overflow-hidden shadow-md">
-            <BinsMap bins={displayBins} />
           </div>
         </div>
       </div>
