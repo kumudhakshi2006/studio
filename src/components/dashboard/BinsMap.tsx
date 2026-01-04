@@ -32,7 +32,9 @@ L.Marker.prototype.options.icon = defaultIcon;
 // This component will handle map view changes
 function ChangeView({ center, zoom }: { center: LatLngExpression; zoom: number }) {
   const map = useMap();
-  map.setView(center, zoom);
+  useEffect(() => {
+    map.setView(center, zoom);
+  }, [center, zoom, map]);
   return null;
 }
 
@@ -51,12 +53,12 @@ const BinsMapComponent = ({ bins }: BinsMapProps) => {
   }, [bins]);
   
   useEffect(() => {
-    // This is the suggested workaround to force re-initialization
+    // This is the suggested workaround to force re-initialization and prevent "Map already initialized" error
     const mapContainer = L.DomUtil.get('map');
     if (mapContainer != null) {
       (mapContainer as any)._leaflet_id = null;
     }
-  });
+  }, []);
 
 
   return (
