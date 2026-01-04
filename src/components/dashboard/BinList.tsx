@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Bin } from '@/lib/types';

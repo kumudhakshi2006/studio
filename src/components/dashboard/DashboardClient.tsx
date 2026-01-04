@@ -14,37 +14,6 @@ const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
   loading: () => <Skeleton className="h-full w-full" />,
 });
 
-const mockBins: Bin[] = [
-    {
-      id: 'mock-bin-001',
-      location: { lat: 40.7128, lng: -74.0060 },
-      wasteLevel: 95,
-      status: 'Full',
-      lastUpdated: Timestamp.now(),
-    },
-    {
-      id: 'mock-bin-002',
-      location: { lat: 40.7580, lng: -73.9855 },
-      wasteLevel: 62,
-      status: 'Half',
-      lastUpdated: Timestamp.now(),
-    },
-    {
-      id: 'mock-bin-003',
-      location: { lat: 40.7484, lng: -73.9857 },
-      wasteLevel: 23,
-      status: 'Empty',
-      lastUpdated: Timestamp.now(),
-    },
-     {
-      id: 'mock-bin-004',
-      location: { lat: 40.7061, lng: -73.9969 },
-      wasteLevel: 81,
-      status: 'Full',
-      lastUpdated: Timestamp.now(),
-    },
-];
-
 export default function DashboardClient() {
   const firestore = useFirestore();
 
@@ -55,8 +24,6 @@ export default function DashboardClient() {
   
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  const displayBinsForList = !binsLoading && bins && bins.length === 0 ? mockBins : bins || [];
-
   if (error) {
     return <div className="text-destructive mt-4">Error loading bins: {error.message}</div>;
   }
@@ -66,7 +33,7 @@ export default function DashboardClient() {
         <div className="lg:col-span-1">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
-            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBinsForList} />}
+            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={bins || []} />}
           </div>
         </div>
         <div className="lg:col-span-2 h-[650px]">
