@@ -1,17 +1,18 @@
 'use client';
 
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import { useMemo, memo } from 'react';
+import { useMemo, memo, useEffect } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import type { LatLngExpression } from 'leaflet';
+import type { Bin } from '@/lib/types';
+import { useMap } from 'react-leaflet';
+
 
 // Fix for default Leaflet icon path issue with webpack
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
-import type { Bin } from '@/lib/types';
-import { useMap } from 'react-leaflet';
-import type { LatLngExpression } from 'leaflet';
 
 
 const defaultIcon = L.icon({
@@ -48,10 +49,18 @@ const BinsMapComponent = ({ bins }: BinsMapProps) => {
     // Default center if no bins
     return { lat: 20.5937, lng: 78.9629 };
   }, [bins]);
+  
+  useEffect(() => {
+    // This is the suggested workaround to force re-initialization
+    const mapContainer = L.DomUtil.get('map');
+    if (mapContainer != null) {
+      (mapContainer as any)._leaflet_id = null;
+    }
+  });
 
 
   return (
-    <MapContainer center={[center.lat, center.lng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+    <MapContainer id="map" center={[center.lat, center.lng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
       <ChangeView center={[center.lat, center.lng]} zoom={12} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
