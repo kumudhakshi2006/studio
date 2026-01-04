@@ -1,8 +1,8 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Bin } from '@/lib/types';
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -28,6 +28,15 @@ type BinsMapProps = {
   bins: Bin[];
 };
 
+// This component will update the map's view when the center prop changes.
+function ChangeView({ center, zoom }: { center: L.LatLngExpression, zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, zoom);
+  }, [center, zoom, map]);
+  return null;
+}
+
 export default function BinsMap({ bins }: BinsMapProps) {
     
   const center = useMemo(() => {
@@ -38,11 +47,10 @@ export default function BinsMap({ bins }: BinsMapProps) {
     }
     return { lat: 40.7128, lng: -74.006 }; // Default to NYC if no bins
   }, [bins]);
-
-  const mapKey = useMemo(() => JSON.stringify(center), [center]);
   
   return (
-    <MapContainer key={mapKey} center={[center.lat, center.lng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+    <MapContainer center={[center.lat, center.lng]} zoom={12} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+      <ChangeView center={[center.lat, center.lng]} zoom={12} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
