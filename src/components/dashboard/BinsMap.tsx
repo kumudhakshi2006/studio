@@ -25,6 +25,7 @@ const defaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = defaultIcon;
 
+
 // This component will handle map view changes
 function ChangeView({ center, zoom }: { center: LatLngExpression; zoom: number }) {
   const map = useMap();
@@ -50,13 +51,15 @@ const BinsMapComponent = ({ bins }: BinsMapProps) => {
     return { lat: 20.5937, lng: 78.9629 };
   }, [bins]);
 
-  useEffect(() => {
+   useEffect(() => {
+    // This is the cleanup logic to prevent "Map container is already initialized" error.
     return () => {
       if (map) {
         map.remove();
       }
     };
   }, [map]);
+
 
   return (
     <MapContainer
