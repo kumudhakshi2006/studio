@@ -9,6 +9,7 @@ export type UserProfile = {
 
 export type Bin = {
   id: string;
+  name: string; // e.g. "MG Road, Bengaluru"
   location: {
     lat: number;
     lng: number;
