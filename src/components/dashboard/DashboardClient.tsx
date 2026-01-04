@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useFirestore, useCollection } from '@/firebase';
@@ -7,12 +6,6 @@ import { collection, Timestamp } from 'firebase/firestore';
 import type { Bin } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
-
-const BinsMap = dynamic(() => import('@/components/dashboard/BinsMap'), {
-  ssr: false,
-  loading: () => <Skeleton className="h-full w-full" />,
-});
 
 const mockBins: Bin[] = [
   { id: 'bin-mock-001', location: { lat: 20.5937, lng: 78.9629 }, wasteLevel: 85, status: 'Full', lastUpdated: Timestamp.now() },
@@ -34,8 +27,10 @@ export default function DashboardClient() {
 
   const displayBins = useMemo(() => {
     if (binsLoading) return [];
-    if (bins && bins.length > 0) return bins;
-    return mockBins;
+    // If there are no bins from firestore and not loading, show mock bins.
+    if (!bins || bins.length === 0) return mockBins;
+    // otherwise show real bins
+    return bins;
   }, [bins, binsLoading]);
 
 
@@ -44,15 +39,16 @@ export default function DashboardClient() {
   }
   
   return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-        <div className="lg:col-span-1">
-          <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
-          <div className="max-h-[600px] overflow-y-auto pr-2">
-            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBins} />}
-          </div>
-        </div>
-        <div className="lg:col-span-2 h-[650px]">
-           <BinsMap bins={displayBins} />
+      <div className="mt-8">
+        <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
+        <div className="max-h-[75vh] overflow-y-auto pr-2">
+            {binsLoading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                </div>
+            ) : <BinList bins={displayBins} />}
         </div>
       </div>
   );
