@@ -56,7 +56,8 @@ export default function DashboardClient() {
   
   const { data: bins, loading: binsLoading, error } = useCollection<Bin>(binsCollection);
 
-  const displayBins = binsLoading ? [] : (bins && bins.length > 0 ? bins : mockBins);
+  // Use mock data for the list only if there's no real data and it's not loading
+  const displayBinsForList = !binsLoading && bins && bins.length === 0 ? mockBins : bins || [];
 
   if (error) {
     return <div className="text-destructive mt-4">Error loading bins: {error.message}</div>;
@@ -67,11 +68,11 @@ export default function DashboardClient() {
         <div className="lg:col-span-1">
           <h2 className="text-2xl font-bold mb-4 font-headline">Bin Status</h2>
           <div className="max-h-[600px] overflow-y-auto pr-2">
-            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBins} />}
+            {binsLoading ? <Skeleton className="h-96 w-full" /> : <BinList bins={displayBinsForList} />}
           </div>
         </div>
         <div className="lg:col-span-2">
-           <BinsMap bins={displayBins} />
+           <BinsMap bins={bins || []} />
         </div>
       </div>
   );
